@@ -1,0 +1,15 @@
+36 task runs, 360 actor calls, 70 critic calls
+
+== A  n=18  L1:0.00  L4:0.00  L16:0.00
+   first-try step error 1.000  unparsable 0.270  calls/step 1.00
+   logistic h50=0.19 [0.19,0.19]  h80=0.19  R=1.00 [1.00,1.00]
+   frailty k=1.07 R(k)=3.93 nll=0.0 | const hazard nll=0.0
+   cost/success by length: {1: None, 4: None, 16: None}
+
+== C  n=18  L1:0.00  L4:0.00  L16:0.00
+   first-try step error 0.984  unparsable 0.517  calls/step 2.41
+   logistic h50=0.19 [0.19,0.19]  h80=0.19  R=1.00 [1.00,1.00]
+   frailty k=1.07 R(k)=3.93 nll=0.0 | const hazard nll=0.0
+   verifier recall=0.7056277056277056  false-pos=0.3333333333333333  checks recall=0.7056277056277056
+   critic recall=0.0  critic false-pos=0.0  no verdict=0.000
+   cost/success by length: {1: None, 4: None, 16: None}
