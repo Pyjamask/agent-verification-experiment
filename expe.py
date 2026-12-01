@@ -16,16 +16,19 @@ Every model call is logged with its token counts, so cost can be computed afterw
 import argparse, json, os, random, re, time, urllib.request, zlib
 
 # ---------------------------------------------------------------- tasks
-DISCOUNTS = [0, 10, 20, 25, 50]
+# Difficulty knobs (pilot 1 with 3-digit prices and discounts was far too hard for a 1.5B model)
+DISCOUNTS = [0]
+Q_RANGE = (2, 9)
+P_RANGE = (10, 99)
 
 
 def make_task(task_id, length, seed):
     rng = random.Random(f"{seed}-{task_id}")
-    start = rng.randint(100, 9999)
+    start = rng.randint(100, 999) * 100     # whole euros, in cents
     steps = []
     for _ in range(length):
-        q = rng.randint(1, 20)
-        p = rng.randint(5, 999)
+        q = rng.randint(*Q_RANGE)
+        p = rng.randint(*P_RANGE)
         d = rng.choice(DISCOUNTS)
         cents = q * p * (100 - d)          # amount in cents, exact
         steps.append(dict(q=q, p=p, d=d, amount_c=cents))
