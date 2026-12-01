@@ -1,0 +1,22 @@
+720 task runs, 8165 actor calls, 2503 critic calls
+
+== A  n=240  L1:0.90  L2:0.80  L4:0.72  L8:0.62  L16:0.23  L32:0.05
+   first-try step error 0.108  unparsable 0.021  calls/step 1.00
+   logistic h50=7.29 [5.66,8.87]  h80=2.60  R=2.80 [2.20,3.84]
+   frailty k=207940129.14 R(k)=3.11 nll=114.0 | const hazard nll=114.0
+   cost/success by length: {1: 612, 2: 1182, 4: 2799, 8: 7304, 16: 43519, 32: 410356}
+
+== B  n=240  L1:0.95  L2:0.82  L4:0.88  L8:0.68  L16:0.35  L32:0.17
+   first-try step error 0.083  unparsable 0.003  calls/step 1.10
+   logistic h50=11.20 [8.79,14.40]  h80=3.84  R=2.92 [2.24,4.21]
+   frailty k=19617765.35 R(k)=3.11 nll=113.3 | const hazard nll=113.3
+   verifier recall=0.7938144329896907  false-pos=0.003787878787878788  checks recall=0.7938144329896907
+   cost/success by length: {1: 581, 2: 1412, 4: 2601, 8: 7569, 16: 30769, 32: 128619}
+
+== C  n=240  L1:0.95  L2:0.88  L4:0.88  L8:0.70  L16:0.40  L32:0.15
+   first-try step error 0.087  unparsable 0.014  calls/step 2.14
+   logistic h50=11.92 [9.57,15.38]  h80=4.41  R=2.70 [2.09,3.74]
+   frailty k=41211053.64 R(k)=3.11 nll=107.5 | const hazard nll=107.5
+   verifier recall=0.8883928571428571  false-pos=0.034114262227702426  checks recall=0.8169642857142857
+   critic recall=0.3902439024390244  critic false-pos=0.02932672449401074  no verdict=0.000
+   cost/success by length: {1: 1247, 2: 2539, 4: 5208, 8: 13396, 16: 49865, 32: 281615}
