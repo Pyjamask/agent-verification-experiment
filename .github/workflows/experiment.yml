@@ -1,0 +1,81 @@
+name: experiment
+# Runs whenever config.json changes on main (or by hand from the Actions tab).
+on:
+  push:
+    branches: [main]
+    paths: ["config.json"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: experiment
+  cancel-in-progress: false
+
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    outputs:
+      shards: ${{ steps.cfg.outputs.shards }}
+      name: ${{ steps.cfg.outputs.name }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: cfg
+        run: |
+          python3 -c "import json;c=json.load(open('config.json'));print('shards='+json.dumps(list(range(c['nshards']))));print('name='+c['name'])" >> "$GITHUB_OUTPUT"
+
+  run:
+    needs: setup
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        shard: ${{ fromJson(needs.setup.outputs.shards) }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Ollama and the model
+        run: |
+          curl -fsSL https://ollama.com/install.sh | sh
+          (ollama serve > /tmp/ollama.log 2>&1 &)
+          for i in $(seq 1 30); do curl -s http://127.0.0.1:11434/api/tags >/dev/null && break; sleep 2; done
+          MODEL=$(python3 -c "import json;print(json.load(open('config.json'))['model'])")
+          ollama pull "$MODEL"
+          nproc; free -g
+      - name: Run shard
+        run: |
+          N=$(python3 -c "import json;print(json.load(open('config.json'))['nshards'])")
+          python3 expe.py --config config.json --shard ${{ matrix.shard }} --nshards $N --out out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: log-${{ matrix.shard }}
+          path: out/
+          if-no-files-found: ignore
+
+  collect:
+    needs: [setup, run]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: log-*
+          merge-multiple: true
+          path: results/${{ needs.setup.outputs.name }}
+      - name: Analyse and commit results
+        run: |
+          D=results/${{ needs.setup.outputs.name }}
+          mkdir -p $D
+          cp config.json $D/config.json
+          echo "run jobs: ${{ needs.run.result }}  ($(date -u))" > $D/status.txt
+          pip install --quiet numpy scipy
+          python3 analyse.py $D --out $D/summary.json > $D/summary.txt 2>&1 || echo "analysis failed" >> $D/status.txt
+          git config user.name "experiment-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add results
+          git commit -m "Results ${{ needs.setup.outputs.name }} [skip ci]" || exit 0
+          for i in 1 2 3; do git pull --rebase && git push && break; sleep 5; done
