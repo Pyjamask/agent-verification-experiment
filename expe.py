@@ -45,9 +45,9 @@ def fmt(c):
 # ---------------------------------------------------------------- prompts
 SYSTEM = (
     "Tu es un assistant comptable. Tu tiens un total cumulé de factures, une facture à la fois. "
-    "Pour chaque facture : montant = quantité x prix unitaire x (1 - remise/100). "
-    "Nouveau total = ancien total + montant. Montants en euros avec deux décimales. "
-    "Écris au plus une ligne de calcul, puis termine OBLIGATOIREMENT par une ligne JSON exactement de la forme "
+    "Pour chaque facture : montant = quantité x prix unitaire. Nouveau total = ancien total + montant. "
+    "Écris d'abord une ligne de calcul de la forme « 7 x 48 = 336 ; 1250 + 336 = 1586 », "
+    "puis termine OBLIGATOIREMENT par une ligne JSON exactement de la forme "
     '{"etape": N, "montant": 0.00, "total": 0.00}'
 )
 
@@ -55,13 +55,13 @@ SYSTEM = (
 def step_prompt(task, i, total_c):
     s = task["steps"][i]
     return (f"Étape {i + 1}/{task['length']}. Ancien total : {fmt(total_c)} €. "
-            f"Facture : {s['q']} articles à {s['p']} € l'unité, remise {s['d']} %.")
+            f"Facture : {s['q']} articles à {s['p']} € l'unité.")
 
 
 CRITIC_SYSTEM = (
     "Tu es un relecteur comptable. On te donne une facture, l'ancien total et le calcul proposé. "
-    "Refais le calcul toi-même : montant = quantité x prix unitaire x (1 - remise/100), "
-    "nouveau total = ancien total + montant. Écris au plus une ligne de calcul, puis termine par "
+    "Refais le calcul toi-même : montant = quantité x prix unitaire, "
+    "nouveau total = ancien total + montant. Écris une ligne de calcul, puis termine par "
     "exactement une ligne : VERDICT: OK si le montant ET le total proposés sont justes, sinon VERDICT: ERREUR."
 )
 
@@ -152,7 +152,7 @@ class Mock:
     def chat(self, messages, temperature, seed, num_predict):
         last = messages[-1]["content"]
         rng = random.Random(f"{seed}-{last}")
-        nums = re.findall(r"Étape (\d+)/\d+\. Ancien total : ([\d.]+) €\. Facture : (\d+) articles à (\d+) € l'unité, remise (\d+) %", last)
+        nums = [x + ("0",) for x in re.findall(r"Étape (\d+)/\d+\. Ancien total : ([\d.]+) €\. Facture : (\d+) articles à (\d+) € l'unité", last)]
         if messages[0]["content"].startswith("Tu es un relecteur"):
             prop = re.findall(r"montant = ([\d.]+) €, nouveau total = ([\d.]+)", last)[0]
             n = nums[0]
