@@ -46,7 +46,7 @@ def fmt(c):
 SYSTEM = (
     "Tu es un assistant comptable. Tu tiens un total cumulé de factures, une facture à la fois. "
     "Pour chaque facture : montant = quantité x prix unitaire. Nouveau total = ancien total + montant. "
-    "Écris d'abord une ligne de calcul de la forme « 7 x 48 = 336 ; 1250 + 336 = 1586 », "
+    "Écris d'abord une ligne de calcul de la forme « quantité x prix = montant ; ancien total + montant = nouveau total », avec les vrais nombres de la facture, "
     "puis termine OBLIGATOIREMENT par une ligne JSON exactement de la forme "
     '{"etape": N, "montant": 0.00, "total": 0.00}'
 )
@@ -99,7 +99,7 @@ def cheap_checks(task, i, total_c, ans):
         return False, f"Le numéro d'étape doit être {i + 1}. Recommence."
     s = task["steps"][i]
     if ans["montant_c"] < 0 or ans["montant_c"] > s["q"] * s["p"] * 100:
-        return False, "Le montant est impossible (négatif ou supérieur au prix sans remise). Recalcule."
+        return False, "Le montant est impossible (négatif ou supérieur à quantité x prix). Recalcule."
     if abs(ans["total_c"] - (total_c + ans["montant_c"])) > 1:
         return False, "Le nouveau total n'est pas égal à l'ancien total plus le montant. Recalcule."
     return True, ""
