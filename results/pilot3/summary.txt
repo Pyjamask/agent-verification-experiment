@@ -1,0 +1,20 @@
+/home/runner/work/agent-verification-experiment/agent-verification-experiment/analyse.py:32: RuntimeWarning: invalid value encountered in scalar divide
+  return dict(a=a, b=b, h50=h50, h80=h80, R=h50 / h80)
+/home/runner/work/agent-verification-experiment/agent-verification-experiment/analyse.py:38: RuntimeWarning: overflow encountered in exp
+  k, th = np.exp(p)
+/home/runner/work/agent-verification-experiment/agent-verification-experiment/analyse.py:39: RuntimeWarning: overflow encountered in multiply
+  ps = np.clip((1 + th * L) ** (-k), 1e-12, 1 - 1e-12)
+36 task runs, 289 actor calls, 121 critic calls
+
+== A  n=18  L1:0.17  L4:0.17  L16:0.00
+   first-try step error 0.190  unparsable 0.016  calls/step 1.00
+   logistic h50=0.13 [0.00,1.18]  h80=0.02  R=7.73 [nan,nan]
+   frailty k=0.62 R(k)=4.74 nll=5.8 | const hazard nll=7.2
+   cost/success by length: {1: 2908, 4: 12289, 16: None}
+
+== C  n=18  L1:0.00  L4:0.00  L16:0.33
+   first-try step error 0.222  unparsable 0.037  calls/step 2.25
+   frailty k=0.00 R(k)=710535744286730610847349102726684908058160629819672313767810564096.00 nll=6.3 | const hazard nll=19.8
+   verifier recall=0.8983050847457628  false-pos=0.009615384615384616  checks recall=0.711864406779661
+   critic recall=0.6470588235294118  critic false-pos=0.009615384615384616  no verdict=0.000
+   cost/success by length: {1: None, 4: None, 16: 61498}
